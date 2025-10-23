@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Life Máster: Apropiación y Uso de la Tecnología</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            /* Colores Base Morado/Rosado */
+            --bg-dark: #2E1A47; /* Morado oscuro */
+            --bg-container: #4D2D79; /* Morado medio */
+            --color-pink-light: #FF99C8; /* Rosado brillante */
+            --color-purple-light: #C28BFF; /* Morado claro brillante */
+            
+            /* Colores Funcionales (conservando Verde y Rojo) */
+            --color-text: #F0F0F0; /* Blanco suave */
+            --color-green: #3CB371; /* Verde (Éxito) */
+            --color-red: #DC143C; /* Rojo (Error) */
+            
+            /* Degradados y Efectos */
+            --gradient-main: linear-gradient(135deg, var(--bg-container) 0%, #1A0D2E 100%);
+            --gradient-button: linear-gradient(45deg, #A052D9, #FF70B8); /* Morado a Rosado */
+            --glow-pink: 0 0 15px rgba(255, 153, 200, 0.8); /* Glow Rosado */
+            --glow-green: 0 0 15px rgba(60, 179, 113, 0.7);
+            --glow-red: 0 0 15px rgba(220, 20, 60, 0.7);
+            
+            --font-display: 'Orbitron', sans-serif; 
+            --font-mono: 'Share Tech Mono', monospace; 
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--color-text);
+            font-family: var(--font-mono);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            background-image: radial-gradient(circle at center, rgba(194, 139, 255, 0.2) 0%, transparent 70%); /* Rayos morados */
+        }
+
+        #game-container {
+            text-align: center;
+            border: 2px solid var(--color-pink-light);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--glow-pink);
+            background: var(--gradient-main);
+            width: 90%;
+            max-width: 1000px;
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        #game-container::before { 
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            color: var(--color-purple-light);
+            text-shadow: 0 0 10px rgba(194, 139, 255, 0.8);
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        #game-container > p {
+            font-size: 1.1em;
+            color: var(--color-text);
+            margin-bottom: 25px;
+        }
+
+        #menu-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            border-bottom: 1px dashed rgba(255, 153, 200, 0.5);
+            padding-bottom: 15px;
+        }
+
+        #menu-selector button {
+            background: var(--gradient-button);
+            color: var(--bg-dark);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: var(--font-display);
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+        }
+
+        #menu-selector button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: var(--glow-pink);
+        }
+
+        #menu-selector button.active {
+            background: var(--color-green);
+            color: white;
+            transform: scale(1.08);
+            box-shadow: var(--glow-green);
+            border: 2px solid var(--color-pink-light);
+        }
+
+        .game-section {
+            padding: 30px;
+            border: 1px solid var(--color-pink-light);
+            border-radius: 10px;
+            margin-top: 20px;
+            min-height: 400px;
+            text-align: left;
+            background-color: rgba(46, 26, 71, 0.4); /* Morado oscuro semitransparente */
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.3), var(--glow-pink);
+            position: relative;
+            z-index: 2;
+        }
+
+        .game-section h2 {
+            font-family: var(--font-display);
+            color: var(--color-purple-light);
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 0 0 8px rgba(194, 139, 255, 0.6);
+            font-size: 1.8em;
+        }
+        .game-section > p {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.05em;
+            color: var(--color-text);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        
+        /* --- General Feedback/Buttons --- */
+        .feedback-message {
+            margin-top: 20px;
+            font-size: 1.2em;
+            text-align: center;
+            font-family: var(--font-display);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .feedback-message.success { color: var(--color-green); text-shadow: var(--glow-green); }
+        .feedback-message.error { color: var(--color-red); text-shadow: var(--glow-red); }
+        .feedback-message.info { color: var(--color-purple-light); text-shadow: var(--glow-pink); }
+
+        .game-button {
+            padding: 12px 25px;
+            margin: 10px 10px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-display);
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            box-shadow: 0 0 8px rgba(0,0,0,0.5);
+            background: var(--gradient-button);
+            color: var(--bg-dark);
+        }
+        .game-button:hover {
+            transform: scale(1.02);
+            box-shadow: var(--glow-pink);
+        }
+        .game-button.restart {
+            background: linear-gradient(45deg, var(--color-red), #ff668a);
+            box-shadow: var(--glow-red);
+            color: white;
+        }
+        .game-button.restart:hover {
+             box-shadow: var(--glow-red), 0 0 20px var(--color-red);
+        }
+
+        /* --- Estilos de Actividades --- */
+        .question-display {
+            background-color: #1A0D2E; 
+            padding: 20px;
+            border: 1px solid var(--color-purple-light);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 120px;
+        }
+        .question-text {
+            font-size: 1.2em;
+            line-height: 1.6;
+            color: var(--color-text);
+            margin-bottom: 15px;
+        }
+        .question-prompt {
+            color: var(--color-pink-light);
+            font-weight: bold;
+            font-family: var(--font-display);
+            margin-bottom: 10px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .options-container button {
+            flex-grow: 1;
+            min-width: 40%;
+            max-width: 45%;
+            padding: 12px;
+            font-family: var(--font-mono);
+            font-size: 1.0em;
+            border: 1px solid var(--color-purple-light);
+            background-color: var(--bg-container);
+            color: var(--color-text);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .options-container button:hover {
+            background-color: var(--color-pink-light);
+            color: var(--bg-dark);
+        }
+        .options-container button.correct-feedback {
+            background-color: var(--color-green);
+            border-color: var(--color-green);
+            box-shadow: var(--glow-green);
+            color: white;
+            pointer-events: none;
+        }
+        .options-container button.incorrect-feedback {
+            background-color: var(--color-red);
+            border-color: var(--color-red);
+            color: white;
+            pointer-events: none;
+        }
+        .options-container button.disabled-option {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* --- Quiz de Hábitos (Simulación de Planificación) --- */
+        .quiz-option {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            font-family: var(--font-display);
+            background-color: var(--bg-container);
+            color: var(--color-text);
+            border: 2px solid var(--color-purple-light);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .quiz-option:hover {
+            background-color: var(--color-pink-light);
+            color: var(--bg-dark);
+            transform: scale(1.01);
+        }
+        .quiz-option.selected {
+            border-color: var(--color-pink-light);
+            box-shadow: var(--glow-pink);
+        }
+        #quiz-submit-btn {
+            background: var(--color-green);
+            color: white;
+            margin-top: 15px;
+            box-shadow: var(--glow-green);
+        }
+
+        /* --- Simulación de Planificación (Interfaz de Tareas) --- */
+        #planning-scenario {
+            background-color: #1A0D2E;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--color-purple-light);
+            min-height: 150px;
+            margin-bottom: 20px;
+        }
+        #planning-task-list {
+            list-style: none;
+            padding: 0;
+        }
+        .planning-task {
+            background: var(--bg-container);
+            border-left: 5px solid var(--color-pink-light);
+            padding: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 4px;
+        }
+        .planning-task span {
+            font-weight: bold;
+        }
+        .planning-task select {
+            padding: 5px;
+            border-radius: 5px;
+            background-color: #1A0D2E;
+            color: var(--color-text);
+            border: 1px solid var(--color-purple-light);
+        }
+        .planning-task .correct-app {
+            color: var(--color-green);
+            font-weight: bold;
+        }
+        .planning-task .incorrect-app {
+            color: var(--color-red);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <h1>TECH LIFE MÁSTER: Apropiación y Uso de la Tecnología</h1>
+    <p>💡 Demuestra tu habilidad para integrar herramientas digitales en tu vida diaria de forma efectiva y responsable.</p>
+    
+    <div id="menu-selector">
+        <button id="btn-misiones" class="active" onclick="showGame('misiones')">1. DÍA DIGITAL</button>
+        <button id="btn-quiz" onclick="showGame('quiz')">2. HÁBITOS RESPONSABLES</button>
+        <button id="btn-planificacion" onclick="showGame('planificacion')">3. SIMULACIÓN PLAN</button>
+    </div>
+
+    <div id="misiones-section" class="game-section">
+        <h2>Misiones Tipo "Día Digital": ¿Qué Herramienta Usar?</h2>
+        <p>Asigna la tarea a la herramienta digital más adecuada para lograr eficiencia.</p>
+
+        <div class="question-display">
+            <div class="question-prompt" id="misiones-prompt">Cargando misión...</div>
+            <div class="question-text" id="misiones-scenario"></div>
+        </div>
+
+        <div class="options-container" id="misiones-options">
+            </div>
+        
+        <div id="misiones-feedback" class="feedback-message"></div>
+        <div style="text-align: center;">
+             <button id="misiones-next-btn" class="game-button hidden" onclick="loadNextMision()">SIGUIENTE MISIÓN ➡️</button>
+             <button id="misiones-start-btn" class="game-button restart" onclick="initMisionesGame()">REINICIAR JUEGO</button>
+        </div>
+    </div>
+
+    <div id="quiz-section" class="game-section hidden">
+        <h2>Quiz de Hábitos Tecnológicos Responsables</h2>
+        <p>Selecciona la mejor práctica para un uso ético y saludable de la tecnología.</p>
+        
+        <div id="quiz-display">
+            <div id="quiz-timer">Tiempo: 15s</div>
+            <div id="quiz-question">Cargando pregunta...</div>
+            <div id="quiz-options-container">
+                </div>
+            <button id="quiz-submit-btn" class="game-button hidden">RESPONDER</button>
+        </div>
+        
+        <div id="quiz-feedback" class="feedback-message"></div>
+        <div style="text-align: center;">
+            <button id="quiz-next-btn" class="game-button hidden" onclick="loadNextQuizQuestion()">SIGUIENTE PREGUNTA ➡️</button>
+            <button id="quiz-start-btn" class="game-button" onclick="initQuizGame()">INICIAR QUIZ</button>
+        </div>
+    </div>
+
+    <div id="planificacion-section" class="game-section hidden">
+        <h2>Simulación de Planificación: Creador de Rutina TIC</h2>
+        <p>Arrastra las tareas a la herramienta TIC correcta para crear un plan de estudio efectivo. (¡Simulado: usa la lista desplegable!)</p>
+
+        <div id="planning-scenario">
+            <p><strong>Objetivo:</strong> Planificar tu semana para un examen final.</p>
+            <ul id="planning-task-list">
+                </ul>
+        </div>
+        
+        <div id="planificacion-feedback" class="feedback-message"></div>
+        <div style="text-align: center;">
+             <button id="planificacion-check-btn" class="game-button" onclick="checkPlanning()">VERIFICAR PLAN</button>
+             <button id="planificacion-start-btn" class="game-button restart" onclick="initPlanningGame()">REINICIAR SIMULACIÓN</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Configuración Global ---
+    const GAMES = ['misiones', 'quiz', 'planificacion'];
+    const ROOT_STYLES = getComputedStyle(document.documentElement);
+    // Variables CSS para usar en JS
+    const VAR_COLOR_PURPLE_LIGHT = ROOT_STYLES.getPropertyValue('--color-purple-light').trim();
+    const VAR_COLOR_RED = ROOT_STYLES.getPropertyValue('--color-red').trim();
+
+    function setFeedback(element, message, type) {
+        element.textContent = message;
+        element.className = 'feedback-message';
+        element.classList.add(type);
+    }
+    
+    function showGame(game) {
+        GAMES.forEach(g => {
+            document.getElementById(`${g}-section`).classList.add('hidden');
+            document.getElementById(`btn-${g}`).classList.remove('active');
+        });
+        document.getElementById(`${game}-section`).classList.remove('hidden');
+        document.getElementById(`btn-${game}`).classList.add('active'); 
+
+        // Re-inicializar solo el juego que se va a mostrar
+        if (game === 'misiones') initMisionesGame();
+        if (game === 'quiz') initQuizGame();
+        if (game === 'planificacion') initPlanningGame();
+    }
+    
+    // --- 1. MISIONES TIPO "DÍA DIGITAL" ---
+
+    const MISIONES_SCENARIOS = [
+        {
+            scenario: "Recordar la fecha límite de entrega de un proyecto grupal y que todos los miembros la vean.",
+            options: ["Bloc de notas", "App de Calendario Compartido", "Editor de Imágenes", "Juego Online"],
+            correct: "App de Calendario Compartido",
+            reason: "✅ ¡Correcto! Un calendario compartido (ej. Google Calendar) es la herramienta ideal para notificar fechas límite a un equipo."
+        },
+        {
+            scenario: "Crear una lista detallada de tareas que debes completar en casa (lavar ropa, comprar comida) y marcarlas al finalizar.",
+            options: ["Google Sheets", "App de Gestión de Tareas (Ej. Todoist, Trello)", "Calculadora", "Plataforma de Video"],
+            correct: "App de Gestión de Tareas (Ej. Todoist, Trello)",
+            reason: "✅ ¡Correcto! Las apps de gestión de tareas son perfectas para organizar listas, asignar prioridades y hacer seguimiento."
+        },
+        {
+            scenario: "Necesitas contactar a un profesor para una duda urgente fuera del horario escolar.",
+            options: ["Red Social de Fotos", "Correo Electrónico/Plataforma Educativa", "Juego Móvil", "Libro Digital"],
+            correct: "Correo Electrónico/Plataforma Educativa",
+            reason: "✅ ¡Correcto! El correo electrónico o el chat de la plataforma educativa son los canales formales y más responsables para comunicarse con docentes."
+        }
+    ];
+
+    let misionesScenariosShuffled;
+    let currentMisionesIndex = 0;
+    let misionesScore = 0;
+
+    const misionesPrompt = document.getElementById('misiones-prompt');
+    const misionesScenario = document.getElementById('misiones-scenario');
+    const misionesOptions = document.getElementById('misiones-options');
+    const misionesFeedback = document.getElementById('misiones-feedback');
+    const misionesNextBtn = document.getElementById('misiones-next-btn');
+    const misionesStartBtn = document.getElementById('misiones-start-btn');
+
+    function initMisionesGame() {
+        misionesScenariosShuffled = MISIONES_SCENARIOS.sort(() => Math.random() - 0.5);
+        currentMisionesIndex = 0;
+        misionesScore = 0;
+        misionesStartBtn.classList.add('hidden');
+        loadNextMision();
+    }
+
+    function loadNextMision() {
+        misionesOptions.innerHTML = ''; 
+        misionesNextBtn.classList.add('hidden');
+        misionesFeedback.textContent = `Puntuación: ${misionesScore}.`;
+        misionesFeedback.classList.remove('success', 'error', 'info');
+        
+        if (currentMisionesIndex >= misionesScenariosShuffled.length) {
+            misionesScenario.textContent = `¡JUEGO TERMINADO! Puntuación final: ${misionesScore} de ${misionesScenariosShuffled.length}.`;
+            misionesPrompt.textContent = "🏆 Resumen de Misiones";
+            setFeedback(misionesFeedback, `🎉 ¡Maestro del Día Digital! Puntuación Total: ${misionesScore}`, 'success');
+            misionesStartBtn.classList.remove('hidden');
+            return;
+        }
+
+        const scenario = misionesScenariosShuffled[currentMisionesIndex];
+        misionesPrompt.textContent = `Misión ${currentMisionesIndex + 1}:`;
+        misionesScenario.textContent = scenario.scenario;
+
+        scenario.options.forEach(option => {
+            const btn = document.createElement('button');
+            btn.textContent = option;
+            btn.onclick = () => checkMisionesAnswer(btn, option, scenario.correct, scenario.reason);
+            misionesOptions.appendChild(btn);
+        });
+        setFeedback(misionesFeedback, `Puntuación actual: ${misionesScore}.`, 'info');
+    }
+
+    function checkMisionesAnswer(button, selectedOption, correctAnswer, reason) {
+        document.querySelectorAll('#misiones-options button').forEach(btn => {
+            btn.disabled = true;
+            if (btn.textContent === correctAnswer) {
+                btn.classList.add('correct-feedback');
+            } else if (btn.textContent === selectedOption) {
+                btn.classList.add('incorrect-feedback');
+            } else {
+                btn.classList.add('disabled-option');
+            }
+        });
+        misionesNextBtn.classList.remove('hidden');
+
+        if (selectedOption === correctAnswer) {
+            misionesScore++;
+            setFeedback(misionesFeedback, `${reason}`, 'success');
+        } else {
+            setFeedback(misionesFeedback, `❌ ¡Incorrecto! La herramienta correcta era '${correctAnswer}'. ${reason}`, 'error');
+        }
+        
+        currentMisionesIndex++;
+    }
+
+
+    // --- 2. QUIZ DE HÁBITOS TECNOLÓGICOS RESPONSABLES ---
+
+    const QUIZ_QUESTIONS = [
+        { q: "¿Cuál es el hábito más responsable antes de compartir información personal online?", options: ["Usar la misma contraseña en todos lados", "Ignorar las políticas de privacidad", "Verificar la fuente y la configuración de privacidad", "Aceptar todos los permisos sin leer"], a: "Verificar la fuente y la configuración de privacidad" },
+        { q: "¿Qué haces para evitar la fatiga visual al usar dispositivos por mucho tiempo?", options: ["Aumentar el brillo al máximo", "Usar el dispositivo en completa oscuridad", "Aplicar la regla 20-20-20", "Acercar el dispositivo a la cara"], a: "Aplicar la regla 20-20-20" },
+        { q: "Si encuentras una noticia en redes sociales, ¿qué acción demuestra un uso crítico de la tecnología?", options: ["Compartirla de inmediato", "Leer solo el titular", "Buscar la misma información en fuentes confiables", "Creer que todo lo que está online es cierto"], a: "Buscar la misma información en fuentes confiables" },
+        { q: "¿Cómo gestionas las notificaciones para mantener la concentración en tus estudios?", options: ["Dejarlas todas activas", "Desactivar las notificaciones irrelevantes (ej. juegos)", "Revisar el teléfono cada vez que suena", "Estudiar con el volumen al máximo"], a: "Desactivar las notificaciones irrelevantes (ej. juegos)" }
+    ];
+
+    let quizQuestionsShuffled;
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let quizTimerInterval;
+    let selectedQuizOption = null;
+
+    const quizTimerDisplay = document.getElementById('quiz-timer');
+    const quizQuestionDisplay = document.getElementById('quiz-question');
+    const quizOptionsContainer = document.getElementById('quiz-options-container');
+    const quizSubmitBtn = document.getElementById('quiz-submit-btn');
+    const quizFeedback = document.getElementById('quiz-feedback');
+    const quizNextBtn = document.getElementById('quiz-next-btn');
+    const quizStartBtn = document.getElementById('quiz-start-btn');
+
+    function initQuizGame() {
+        quizQuestionsShuffled = QUIZ_QUESTIONS.sort(() => Math.random() - 0.5);
+        currentQuizIndex = 0;
+        quizScore = 0;
+        quizStartBtn.classList.add('hidden');
+        quizNextBtn.classList.add('hidden');
+        quizFeedback.textContent = '';
+        loadNextQuizQuestion();
+    }
+
+    function startQuizTimer() {
+        let timeLeft = 15;
+        quizTimerDisplay.textContent = `Tiempo: ${timeLeft}s`;
+        quizTimerDisplay.style.color = VAR_COLOR_PURPLE_LIGHT;
+        quizTimerInterval = setInterval(() => {
+            timeLeft--;
+            quizTimerDisplay.textContent = `Tiempo: ${timeLeft}s`;
+            if (timeLeft <= 5) {
+                quizTimerDisplay.style.color = VAR_COLOR_RED;
+            }
+            if (timeLeft <= 0) {
+                clearInterval(quizTimerInterval);
+                checkQuizAnswer(true); 
+            }
+        }, 1000);
+    }
+
+    function loadNextQuizQuestion() {
+        clearInterval(quizTimerInterval);
+        selectedQuizOption = null;
+        quizSubmitBtn.classList.add('hidden');
+        quizNextBtn.classList.add('hidden');
+        quizFeedback.textContent = '';
+        quizOptionsContainer.innerHTML = ''; 
+
+        if (currentQuizIndex >= quizQuestionsShuffled.length) {
+            quizQuestionDisplay.textContent = `¡QUIZ TERMINADO! Puntuación final: ${quizScore} de ${quizQuestionsShuffled.length} correctas.`;
+            quizTimerDisplay.textContent = "🏆 Fin del Quiz";
+            setFeedback(quizFeedback, `🎉 ¡Eres un campeón de Hábitos Responsables! Puntuación Total: ${quizScore}`, 'success');
+            quizStartBtn.classList.remove('hidden');
+            return;
+        }
+
+        const q = quizQuestionsShuffled[currentQuizIndex];
+        quizQuestionDisplay.textContent = q.q;
+
+        q.options.sort(() => Math.random() - 0.5).forEach(option => {
+            const btn = document.createElement('button');
+            btn.classList.add('quiz-option');
+            btn.textContent = option;
+            btn.onclick = () => selectQuizOption(btn, option);
+            quizOptionsContainer.appendChild(btn);
+        });
+
+        quizSubmitBtn.classList.remove('hidden');
+        quizSubmitBtn.textContent = 'RESPONDER';
+        quizSubmitBtn.onclick = () => checkQuizAnswer(false);
+        startQuizTimer();
+    }
+
+    function selectQuizOption(button, optionText) {
+        document.querySelectorAll('.quiz-option').forEach(btn => btn.classList.remove('selected'));
+        button.classList.add('selected');
+        selectedQuizOption = optionText;
+    }
+
+    function checkQuizAnswer(timedOut) {
+        clearInterval(quizTimerInterval);
+        document.querySelectorAll('.quiz-option').forEach(btn => btn.disabled = true);
+        quizSubmitBtn.disabled = true;
+
+        const q = quizQuestionsShuffled[currentQuizIndex];
+        const correctAnswer = q.a;
+
+        if (timedOut) {
+            setFeedback(quizFeedback, `⏰ ¡Tiempo agotado! La respuesta correcta era: '${correctAnswer}'.`, 'error');
+        } else if (!selectedQuizOption) {
+            setFeedback(quizFeedback, `❌ No seleccionaste ninguna opción. La respuesta correcta era: '${correctAnswer}'.`, 'error');
+        } else if (selectedQuizOption === correctAnswer) {
+            quizScore++;
+            setFeedback(quizFeedback, `✅ ¡Correcto! Puntuación: ${quizScore}.`, 'success');
+        } else {
+            setFeedback(quizFeedback, `❌ ¡Incorrecto! La respuesta correcta era: '${correctAnswer}'.`, 'error');
+        }
+
+        document.querySelectorAll('.quiz-option').forEach(btn => {
+            if (btn.textContent === correctAnswer) {
+                btn.classList.add('correct-feedback');
+            } else if (btn.textContent === selectedQuizOption && selectedQuizOption !== correctAnswer) {
+                btn.classList.add('incorrect-feedback');
+            } else {
+                 btn.classList.add('disabled-option');
+            }
+        });
+
+        currentQuizIndex++;
+        quizNextBtn.classList.remove('hidden');
+    }
+
+
+    // --- 3. SIMULACIÓN DE PLANIFICACIÓN ---
+
+    const PLANNING_TASKS = [
+        { task: "Bloquear las horas de estudio ininterrumpido en mi agenda.", correctApp: "App de Calendario (Ej. Google Calendar)" },
+        { task: "Crear una lista detallada de los temas a repasar y su fecha límite.", correctApp: "App de Gestión de Tareas (Ej. Trello, Todoist)" },
+        { task: "Crear un documento compartido para hacer un resumen con mi compañero.", correctApp: "Editor de Documentos Colaborativo (Ej. Google Docs)" },
+        { task: "Buscar videos educativos para entender un tema difícil.", correctApp: "Plataforma de Video Educativo (Ej. YouTube, Khan Academy)" }
+    ];
+
+    const PLANNING_APPS = [
+        "Selecciona...",
+        "App de Calendario (Ej. Google Calendar)",
+        "App de Gestión de Tareas (Ej. Trello, Todoist)",
+        "Editor de Documentos Colaborativo (Ej. Google Docs)",
+        "Plataforma de Video Educativo (Ej. YouTube, Khan Academy)",
+        "Red Social de Fotos",
+        "Calculadora",
+    ];
+
+    const planningTaskList = document.getElementById('planning-task-list');
+    const planificacionCheckBtn = document.getElementById('planificacion-check-btn');
+    const planificacionFeedback = document.getElementById('planificacion-feedback');
+    const planificacionStartBtn = document.getElementById('planificacion-start-btn');
+
+    function initPlanningGame() {
+        planningTaskList.innerHTML = '';
+        planificacionCheckBtn.classList.remove('hidden');
+        planificacionFeedback.textContent = '';
+        planificacionStartBtn.classList.add('hidden');
+        
+        PLANNING_TASKS.forEach((item, index) => {
+            const li = document.createElement('li');
+            li.classList.add('planning-task');
+            li.innerHTML = `
+                <span>${item.task}</span>
+                <select id="task-${index}">
+                    ${PLANNING_APPS.map(app => `<option value="${app}">${app}</option>`).join('')}
+                </select>
+            `;
+            planningTaskList.appendChild(li);
+        });
+    }
+
+    function checkPlanning() {
+        let correctCount = 0;
+        const totalTasks = PLANNING_TASKS.length;
+
+        PLANNING_TASKS.forEach((item, index) => {
+            const selectElement = document.getElementById(`task-${index}`);
+            const liElement = selectElement.closest('.planning-task');
+            const selectedApp = selectElement.value;
+
+            // Deshabilitar la selección después de la verificación
+            selectElement.disabled = true;
+
+            // Limpiar clases anteriores
+            liElement.querySelector('span').classList.remove('correct-app', 'incorrect-app');
+
+            if (selectedApp === item.correctApp) {
+                correctCount++;
+                liElement.querySelector('span').classList.add('correct-app');
+                liElement.style.borderLeftColor = 'var(--color-green)';
+            } else {
+                liElement.querySelector('span').classList.add('incorrect-app');
+                liElement.style.borderLeftColor = 'var(--color-red)';
+                
+                // Opcional: Mostrar la respuesta correcta
+                const correctDisplay = document.createElement('small');
+                correctDisplay.textContent = ` (Correcto: ${item.correctApp})`;
+                correctDisplay.style.color = 'var(--color-green)';
+                correctDisplay.style.marginLeft = '10px';
+                if (!liElement.querySelector('small')) {
+                    liElement.appendChild(correctDisplay);
+                }
+            }
+        });
+
+        planificacionCheckBtn.classList.add('hidden');
+        planificacionStartBtn.classList.remove('hidden');
+
+        if (correctCount === totalTasks) {
+            setFeedback(planificacionFeedback, `🎉 ¡Planificación PERFECTA! ${correctCount}/${totalTasks} tareas asignadas correctamente.`, 'success');
+        } else if (correctCount >= totalTasks / 2) {
+            setFeedback(planificacionFeedback, `👍 Buen intento. ${correctCount}/${totalTasks} tareas asignadas correctamente. Revisa tus herramientas.`, 'info');
+        } else {
+            setFeedback(planificacionFeedback, `❌ Necesitas mejorar. Solo ${correctCount}/${totalTasks} tareas asignadas correctamente. Repasa el uso de las TIC.`, 'error');
+        }
+    }
+
+
+    // --- Inicialización ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // Inicializar todos los juegos (para asegurar que las variables de score se establezcan)
+        initMisionesGame();
+        initQuizGame(); 
+        initPlanningGame();
+
+        // Mostrar el juego inicial
+        const initialGame = 'misiones';
+        document.getElementById(`${initialGame}-section`).classList.remove('hidden');
+        document.getElementById(`btn-${initialGame}`).classList.add('active'); 
+    });
+
+</script>
+
+</body>
+</html>
